@@ -8,8 +8,8 @@ namespace Pisum.Transcribe.Tests.Transcription;
 [Trait(Traits.Category, Traits.Categories.Unit)]
 public sealed class TranscriberHostedServiceTests
 {
-    private static readonly SpeechModel SelectedModel = ModelCatalog.Resolve("canary-180m-flash-q8_0");
-    private static readonly SpeechModel OtherModel = ModelCatalog.Resolve("canary-1b-v2-q4_k_m");
+    private static readonly SpeechModel SelectedModel = ModelCatalog.Resolve("canary-1b-v2-q4_k_m");
+    private static readonly SpeechModel OtherModel = ModelCatalog.Resolve(ModelCatalog.DefaultModelId);
 
     private readonly ITranscriber _transcriber = A.Fake<ITranscriber>();
     private readonly IModelStore _modelStore = A.Fake<IModelStore>();

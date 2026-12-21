@@ -6,13 +6,13 @@ namespace Pisum.Transcribe.Tests.SpeechModels;
 public sealed class ModelCatalogTests
 {
     [Fact]
-    public void Models_Catalog_HasThreeModelsWithUniqueIds()
+    public void Models_Catalog_HasTwoModelsWithUniqueIds()
     {
         // Act
         var ids = ModelCatalog.Models.Select(model => model.Id).ToList();
 
         // Assert
-        ids.ShouldBe(["canary-1b-v2-q8_0", "canary-1b-v2-q4_k_m", "canary-180m-flash-q8_0"]);
+        ids.ShouldBe(["canary-1b-v2-q8_0", "canary-1b-v2-q4_k_m"]);
         ids.ShouldBeUnique();
     }
 
@@ -39,19 +39,10 @@ public sealed class ModelCatalogTests
             model.Sha256.Length == 64);
     }
 
-    [Fact]
-    public void Models_Canary180MFlash_SupportsGermanEnglishSpanishFrench()
-    {
-        // Act
-        var model = ModelCatalog.Resolve("canary-180m-flash-q8_0");
-
-        // Assert
-        model.Languages.ShouldBe(["de", "en", "es", "fr"], ignoreOrder: true);
-    }
-
     [Theory]
     [InlineData("canary-1b-v2-q8_0", "canary-1b-v2-q8_0")]
     [InlineData("canary-1b-v2-q4_k_m", "canary-1b-v2-q4_k_m")]
+    [InlineData("canary-180m-flash-q8_0", "canary-1b-v2-q8_0")]
     [InlineData("unknown-model", "canary-1b-v2-q8_0")]
     [InlineData("", "canary-1b-v2-q8_0")]
     [InlineData(null, "canary-1b-v2-q8_0")]

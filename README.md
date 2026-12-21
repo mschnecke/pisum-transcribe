@@ -152,7 +152,6 @@ Hotkey names are SharpHook `KeyCode` names, such as `VcRightControl` or `VcF9`. 
 |---|---|---|
 | Canary 1B v2 (Q8_0), the default | 1.07 GB | 25 European languages |
 | Canary 1B v2 (Q4_K_M) | 701 MB | 25 European languages |
-| Canary 180M Flash (Q8_0) | 208 MB | German, English, French, Spanish |
 
 The models are GGUF conversions of NVIDIA's Canary models by [handy-computer](https://huggingface.co/handy-computer), downloaded from Hugging Face. NVIDIA licenses them under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Translation goes from English into another language or from another language into English.
 

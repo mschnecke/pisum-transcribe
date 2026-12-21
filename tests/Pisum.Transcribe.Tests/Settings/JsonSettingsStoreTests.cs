@@ -444,7 +444,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
     {
         // Arrange
         File.WriteAllText(_settingsFile, $$"""
-            { {{version}}"model": { "selectedModelId": "canary-180m-flash-q8_0" },
+            { {{version}}"model": { "selectedModelId": "canary-1b-v2-q4_k_m" },
               "transcription": { "task": "transcribe", "sourceLanguage": "en", "targetLanguage": "de",
                                  "backend": "vulkan" },
               "recording": { "hotkey": ["VcLeftControl", "VcLeftMeta"] } }
@@ -455,7 +455,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         // Assert
         _sut.Current.SchemaVersion.ShouldBe(2);
-        _sut.Current.Model.SelectedModelId.ShouldBe("canary-180m-flash-q8_0");
+        _sut.Current.Model.SelectedModelId.ShouldBe("canary-1b-v2-q4_k_m");
         _sut.Current.Transcription.ShouldBe(new TranscriptionSettings(BackendPreference.Gpu,
             TranscriptionTask.Transcribe, "en", "de"));
         _sut.Current.Recording.Hotkey.ShouldBe(["VcLeftControl", "VcLeftMeta"]);
@@ -566,7 +566,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         // Arrange
         File.WriteAllText(_settingsFile, """
             { "schemaVersion": 2,
-              "model": { "selectedModelId": "canary-180m-flash-q8_0" },
+              "model": { "selectedModelId": "canary-1b-v2-q4_k_m" },
               "transcription": { "backend": "metal", "task": "transcribe", "sourceLanguage": "en",
                                  "targetLanguage": "de" },
               "recording": { "hotkey": ["VcLeftControl", "VcLeftMeta"] },
@@ -579,7 +579,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         _sut.Load();
 
         // Assert
-        _sut.Current.Model.SelectedModelId.ShouldBe("canary-180m-flash-q8_0");
+        _sut.Current.Model.SelectedModelId.ShouldBe("canary-1b-v2-q4_k_m");
         _sut.Current.Transcription.ShouldBe(new TranscriptionSettings(BackendPreference.Auto,
             TranscriptionTask.Transcribe, "en", "de"));
         _sut.Current.Recording.Hotkey.ShouldBe(["VcLeftControl", "VcLeftMeta"]);
@@ -736,7 +736,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
     public async Task SaveAsync_SelectedModel_RoundTripsAsModelSection()
     {
         // Arrange
-        var settings = new AppSettings {Model = new ModelSettings("canary-180m-flash-q8_0")};
+        var settings = new AppSettings {Model = new ModelSettings("canary-1b-v2-q4_k_m")};
         await _sut.SaveAsync(settings, TestContext.Current.CancellationToken);
         var otherStore = new JsonSettingsStore(new AppPaths(_root.Path), _logger);
 
@@ -744,9 +744,9 @@ public sealed class JsonSettingsStoreTests : IDisposable
         otherStore.Load();
 
         // Assert
-        otherStore.Current.Model.SelectedModelId.ShouldBe("canary-180m-flash-q8_0");
+        otherStore.Current.Model.SelectedModelId.ShouldBe("canary-1b-v2-q4_k_m");
         (await File.ReadAllTextAsync(_settingsFile, TestContext.Current.CancellationToken)).ShouldContain(
-            "\"selectedModelId\": \"canary-180m-flash-q8_0\"");
+            "\"selectedModelId\": \"canary-1b-v2-q4_k_m\"");
     }
 
     [Fact]
@@ -755,7 +755,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         // Arrange
         _sut.Load();
         var previous = _sut.Current;
-        var settings = new AppSettings {Model = new ModelSettings("canary-180m-flash-q8_0")};
+        var settings = new AppSettings {Model = new ModelSettings("canary-1b-v2-q4_k_m")};
         var raised = new List<SettingsChangedEventArgs>();
         _sut.Changed += (_, e) => raised.Add(e);
 

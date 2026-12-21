@@ -9,13 +9,12 @@ namespace Pisum.Transcribe.Tests.SettingsWindow;
 public sealed class ModelSectionViewModelTests : IDisposable
 {
     private const string DefaultModelId = ModelCatalog.DefaultModelId;
-    private const string MediumModelId = "canary-1b-v2-q4_k_m";
-    private const string SmallModelId = "canary-180m-flash-q8_0";
+    private const string SmallModelId = "canary-1b-v2-q4_k_m";
 
     private readonly IModelStore _modelStore = A.Fake<IModelStore>();
     private readonly ITranscriber _transcriber = A.Fake<ITranscriber>();
     private readonly CancellationTokenSource _applicationStopping = new();
-    private readonly HashSet<string> _installed = [DefaultModelId, MediumModelId];
+    private readonly HashSet<string> _installed = [DefaultModelId, SmallModelId];
     private readonly TaskCompletionSource _install = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly List<CancellationToken> _installTokens = [];
     private readonly List<SpeechModel> _deleteConfirmations = [];
@@ -48,6 +47,9 @@ public sealed class ModelSectionViewModelTests : IDisposable
     [Fact]
     public void Items_SavedModelInstalled_MarksItActiveAndSelected()
     {
+        // Arrange
+        _installed.Remove(SmallModelId);
+
         // Act
         var sut = CreateSut();
 
@@ -55,7 +57,8 @@ public sealed class ModelSectionViewModelTests : IDisposable
         var item = Item(sut, DefaultModelId);
         item.IsActive.ShouldBeTrue();
         item.IsSelected.ShouldBeTrue();
-        sut.Items.Select(candidate => candidate.IsInstalled).ShouldBe([true, true, false]);
+        item.IsInstalled.ShouldBeTrue();
+        Item(sut, SmallModelId).IsInstalled.ShouldBeFalse();
         sut.EngineStatusText.ShouldBe($"Ready on {TranscribeCppEngineFactory.GpuBackendName}");
     }
 
@@ -64,7 +67,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
     {
         // Arrange
         var sut = CreateSut();
-        sut.SelectModel(MediumModelId);
+        sut.SelectModel(SmallModelId);
 
         // Act
         var item = Item(sut, DefaultModelId);
@@ -82,10 +85,10 @@ public sealed class ModelSectionViewModelTests : IDisposable
         var sut = CreateSut();
 
         // Act
-        sut.SelectModel(MediumModelId);
+        sut.SelectModel(SmallModelId);
 
         // Assert
-        var item = Item(sut, MediumModelId);
+        var item = Item(sut, SmallModelId);
         item.ShowsDelete.ShouldBeFalse();
         item.DeleteCommand.CanExecute(null).ShouldBeFalse();
     }
@@ -95,7 +98,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
     {
         // Arrange
         var sut = CreateSut();
-        var item = Item(sut, MediumModelId);
+        var item = Item(sut, SmallModelId);
         var canDeleteWhileReady = item.DeleteCommand.CanExecute(null);
 
         // Act
@@ -113,8 +116,8 @@ public sealed class ModelSectionViewModelTests : IDisposable
     {
         // Arrange
         var sut = CreateSut();
-        var item = Item(sut, MediumModelId);
-        A.CallTo(() => _modelStore.Delete(item.Model)).Invokes(() => _installed.Remove(MediumModelId));
+        var item = Item(sut, SmallModelId);
+        A.CallTo(() => _modelStore.Delete(item.Model)).Invokes(() => _installed.Remove(SmallModelId));
 
         // Act
         item.DeleteCommand.Execute(null);
@@ -132,7 +135,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
         // Arrange
         _confirmDelete = false;
         var sut = CreateSut();
-        var item = Item(sut, MediumModelId);
+        var item = Item(sut, SmallModelId);
 
         // Act
         item.DeleteCommand.Execute(null);
@@ -147,7 +150,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
     {
         // Arrange
         var sut = CreateSut();
-        var item = Item(sut, MediumModelId);
+        var item = Item(sut, SmallModelId);
         A.CallTo(() => _modelStore.Delete(item.Model)).Throws(new IOException("The file is in use."));
 
         // Act
@@ -162,6 +165,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
     public async Task Download_Succeeds_ShowsInstalledAndSelectable()
     {
         // Arrange
+        _installed.Remove(SmallModelId);
         var sut = CreateSut();
         var item = Item(sut, SmallModelId);
         var selectableBefore = sut.SelectModel(SmallModelId);
@@ -184,6 +188,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
     public async Task Download_AlreadyDownloadingElsewhere_SaysSo()
     {
         // Arrange
+        _installed.Remove(SmallModelId);
         var sut = CreateSut();
         var item = Item(sut, SmallModelId);
         A.CallTo(() => _modelStore.InstallAsync(item.Model, A<IProgress<DownloadProgress>>._,
@@ -202,6 +207,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
     public async Task ConfirmClose_DownloadRunningAndConfirmed_CancelsDownload()
     {
         // Arrange
+        _installed.Remove(SmallModelId);
         var sut = CreateSut();
         var download = Item(sut, SmallModelId).DownloadCommand.ExecuteAsync(null);
         var asked = false;
@@ -221,6 +227,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
     public async Task ConfirmClose_DownloadRunningAndDeclined_KeepsDownloading()
     {
         // Arrange
+        _installed.Remove(SmallModelId);
         var sut = CreateSut();
         var download = Item(sut, SmallModelId).DownloadCommand.ExecuteAsync(null);
 
@@ -282,6 +289,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
     public void ModelInstalledElsewhere_ShowsInstalled()
     {
         // Arrange
+        _installed.Remove(SmallModelId);
         var sut = CreateSut();
         var item = Item(sut, SmallModelId);
         _installed.Add(SmallModelId);
@@ -297,6 +305,7 @@ public sealed class ModelSectionViewModelTests : IDisposable
     public void IsSelected_NotInstalledModel_IsNotSelected()
     {
         // Arrange
+        _installed.Remove(SmallModelId);
         var sut = CreateSut();
         var item = Item(sut, SmallModelId);
 
@@ -316,11 +325,11 @@ public sealed class ModelSectionViewModelTests : IDisposable
         var previous = new AppSettings();
 
         // Act
-        sut.Rebase(previous, previous with {Model = new ModelSettings(MediumModelId)});
+        sut.Rebase(previous, previous with {Model = new ModelSettings(SmallModelId)});
 
         // Assert
-        sut.SelectedModelId.ShouldBe(MediumModelId);
-        Item(sut, MediumModelId).IsActive.ShouldBeTrue();
+        sut.SelectedModelId.ShouldBe(SmallModelId);
+        Item(sut, SmallModelId).IsActive.ShouldBeTrue();
         Item(sut, DefaultModelId).IsActive.ShouldBeFalse();
         Item(sut, DefaultModelId).ShowsDelete.ShouldBeTrue();
     }

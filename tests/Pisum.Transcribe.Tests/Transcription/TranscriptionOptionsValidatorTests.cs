@@ -7,7 +7,6 @@ namespace Pisum.Transcribe.Tests.Transcription;
 public sealed class TranscriptionOptionsValidatorTests
 {
     private static readonly SpeechModel Canary1B = ModelCatalog.Resolve("canary-1b-v2-q8_0");
-    private static readonly SpeechModel Canary180MFlash = ModelCatalog.Resolve("canary-180m-flash-q8_0");
 
     [Fact]
     public void Validate_TranslateGermanToEnglish_IsValid()
@@ -67,11 +66,11 @@ public sealed class TranscriptionOptionsValidatorTests
     [Theory]
     [InlineData("Translate")]
     [InlineData("Transcribe")]
-    public void Validate_PolishSourceOn180MFlash_IsRejected(string task)
+    public void Validate_SourceUnsupportedByModel_IsRejected(string task)
     {
         // Act
-        var error = TranscriptionOptionsValidator.Validate(Canary180MFlash,
-            new TranscriptionOptions(Enum.Parse<TranscriptionTask>(task), "pl", "en"));
+        var error = TranscriptionOptionsValidator.Validate(Canary1B,
+            new TranscriptionOptions(Enum.Parse<TranscriptionTask>(task), "ja", "en"));
 
         // Assert
         error.ShouldNotBeNull();
@@ -81,8 +80,8 @@ public sealed class TranscriptionOptionsValidatorTests
     public void Validate_TranslateToTargetUnsupportedByModel_IsRejected()
     {
         // Act
-        var error = TranscriptionOptionsValidator.Validate(Canary180MFlash,
-            new TranscriptionOptions(TranscriptionTask.Translate, "en", "pl"));
+        var error = TranscriptionOptionsValidator.Validate(Canary1B,
+            new TranscriptionOptions(TranscriptionTask.Translate, "en", "ja"));
 
         // Assert
         error.ShouldNotBeNull();
@@ -92,8 +91,8 @@ public sealed class TranscriptionOptionsValidatorTests
     public void Validate_TranscribeWithUnsupportedTarget_IgnoresTarget()
     {
         // Act
-        var error = TranscriptionOptionsValidator.Validate(Canary180MFlash,
-            new TranscriptionOptions(TranscriptionTask.Transcribe, "de", "pl"));
+        var error = TranscriptionOptionsValidator.Validate(Canary1B,
+            new TranscriptionOptions(TranscriptionTask.Transcribe, "de", "ja"));
 
         // Assert
         error.ShouldBeNull();

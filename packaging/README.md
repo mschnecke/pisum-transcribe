@@ -217,7 +217,7 @@ The guard knows only the Visual C++ runtime family, and the development machine 
    ```
 
 2. In the sandbox, check that it is clean enough: `Test-Path C:\Windows\System32\vcruntime140.dll` must be `False`, and `dotnet` must not be found. If `vcruntime140.dll` exists, the sandbox can't prove anything about the runtime. Use a VM without the Redistributable instead.
-3. Copy the MSI into the sandbox and open it. The app starts when the installation finishes. Download Canary 180M Flash (208 MB) in the setup window.
+3. Copy the MSI into the sandbox and open it. The app starts when the installation finishes. Download Canary 1B v2 (Q4_K_M) (701 MB) in the setup window.
 4. Check that the tray icon appears without a prompt to install a runtime, that the tooltip shows **Ready (CPU)** or **Ready (Vulkan)**, and that `%LOCALAPPDATA%\Pisum Transcribe\logs\` has `Pisum Transcribe <version>+<sha> starting` and "Voice activity detection is ready".
 
 ## Notices of bundled components

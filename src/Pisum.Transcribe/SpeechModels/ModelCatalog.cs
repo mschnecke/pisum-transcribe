@@ -12,8 +12,6 @@ internal static class ModelCatalog
 
     private const string Canary1BRepository = "handy-computer/canary-1b-v2-gguf";
     private const string Canary1BRevision = "e2d8e6d7f2accc1259dc5497b517b4083047e44b";
-    private const string Canary180MRepository = "handy-computer/canary-180m-flash-gguf";
-    private const string Canary180MRevision = "456e6049062ecf06f1a0f4607f2ee3dc80ebbf8a";
     private const string Nvidia = "NVIDIA";
     private const string CcBy4 = "CC BY 4.0";
 
@@ -57,19 +55,6 @@ internal static class ModelCatalog
             CcBy4Url,
             "Converted from nvidia/canary-1b-v2 to GGUF and quantized to Q4_K_M by handy-computer",
             Canary1BRepository),
-        new(
-            "canary-180m-flash-q8_0",
-            "Canary 180M Flash (Q8_0)",
-            "canary-180m-flash-Q8_0.gguf",
-            DownloadUrl(Canary180MRepository, Canary180MRevision, "canary-180m-flash-Q8_0.gguf"),
-            218_447_552,
-            "e13c7f5d0952b056a027cfffec13e3a3a134d1608babed24f983568f141e297c",
-            ["de", "en", "es", "fr"],
-            Nvidia,
-            CcBy4,
-            CcBy4Url,
-            "Converted from nvidia/canary-180m-flash to GGUF and quantized to Q8_0 by handy-computer",
-            Canary180MRepository),
     ];
 
     /// <summary>
