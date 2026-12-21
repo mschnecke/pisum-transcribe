@@ -21,7 +21,7 @@ The application SHALL persist these transcription settings with the given defaul
 - **WHEN** the settings file was saved by a version that stored the backend `vulkan`
 - **THEN** the backend is `gpu`
 
-### Requirement: Language validation against the model
+### Requirement: Languages accepted for a transcription request
 A transcription request SHALL be rejected with a "language not supported" error before any audio is processed when:
 - the source language is not supported by the selected model, or
 - the task is `translate` and the target language is not supported by the model, the two languages are equal, or neither of them is `en`.
@@ -32,8 +32,8 @@ For the `transcribe` task, the output language SHALL be the source language, and
 - **WHEN** the selected model is `canary-1b-v2-q8_0`, the task is `translate`, the source is `de` and the target is `en`
 - **THEN** the request is accepted
 
-#### Scenario: Unsupported language for the small model
-- **WHEN** the selected model is `canary-180m-flash-q8_0` and the source language is `pl`
+#### Scenario: Source language not supported by the model
+- **WHEN** the selected model is `canary-1b-v2-q8_0` and the source language is `ja`
 - **THEN** the request is rejected with a "language not supported" error
 
 #### Scenario: Translation between two non-English languages

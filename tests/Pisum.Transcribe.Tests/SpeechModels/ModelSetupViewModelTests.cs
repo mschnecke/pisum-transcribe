@@ -56,16 +56,19 @@ public sealed class ModelSetupViewModelTests : IDisposable
     {
         // Arrange
         A.CallTo(() => _settingsStore.Current)
-            .Returns(new AppSettings {Model = new ModelSettings("canary-180m-flash-q8_0")});
+            .Returns(new AppSettings {Model = new ModelSettings("canary-1b-v2-q4_k_m")});
 
         // Act
         var sut = CreateSut();
 
         // Assert
         sut.Models.Select(option => option.Model).ShouldBe(ModelCatalog.Models);
-        sut.SelectedModel.Model.Id.ShouldBe("canary-180m-flash-q8_0");
-        sut.SelectedModel.SizeText.ShouldBe("208 MB");
-        sut.SelectedModel.LanguagesText.ShouldBe("English, French, German, Spanish");
+        sut.SelectedModel.Model.Id.ShouldBe("canary-1b-v2-q4_k_m");
+        sut.SelectedModel.SizeText.ShouldBe("701 MB");
+        sut.SelectedModel.LanguagesText.ShouldBe(
+            "Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, " +
+            "Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, " +
+            "Swedish, Ukrainian");
     }
 
     [Fact]
@@ -73,7 +76,7 @@ public sealed class ModelSetupViewModelTests : IDisposable
     {
         // Arrange
         var sut = CreateSut();
-        SelectModel(sut, "canary-180m-flash-q8_0");
+        SelectModel(sut, "canary-1b-v2-q4_k_m");
 
         // Act
         var download = sut.DownloadCommand.ExecuteAsync(null);
@@ -84,11 +87,11 @@ public sealed class ModelSetupViewModelTests : IDisposable
         // Assert
         isDownloadingDuringInstall.ShouldBeTrue();
         A.CallTo(() => _settingsStore.SaveAsync(
-                A<AppSettings>.That.Matches(settings => settings.Model.SelectedModelId == "canary-180m-flash-q8_0"),
+                A<AppSettings>.That.Matches(settings => settings.Model.SelectedModelId == "canary-1b-v2-q4_k_m"),
                 A<CancellationToken>._))
             .MustHaveHappenedOnceExactly()
             .Then(A.CallTo(() => _modelStore.InstallAsync(
-                    A<SpeechModel>.That.Matches(model => model.Id == "canary-180m-flash-q8_0"),
+                    A<SpeechModel>.That.Matches(model => model.Id == "canary-1b-v2-q4_k_m"),
                     A<IProgress<DownloadProgress>>._, A<CancellationToken>._))
                 .MustHaveHappenedOnceExactly());
     }
@@ -114,7 +117,7 @@ public sealed class ModelSetupViewModelTests : IDisposable
     {
         // Arrange
         var sut = CreateSut();
-        SelectModel(sut, "canary-180m-flash-q8_0");
+        SelectModel(sut, "canary-1b-v2-q4_k_m");
         var download = sut.DownloadCommand.ExecuteAsync(null);
 
         // Act
@@ -127,7 +130,7 @@ public sealed class ModelSetupViewModelTests : IDisposable
         sut.HasError.ShouldBeFalse();
         _closeRequests.ShouldBe(0);
         A.CallTo(() => _settingsStore.SaveAsync(
-                A<AppSettings>.That.Matches(settings => settings.Model.SelectedModelId == "canary-180m-flash-q8_0"),
+                A<AppSettings>.That.Matches(settings => settings.Model.SelectedModelId == "canary-1b-v2-q4_k_m"),
                 A<CancellationToken>._))
             .MustHaveHappenedOnceExactly();
     }

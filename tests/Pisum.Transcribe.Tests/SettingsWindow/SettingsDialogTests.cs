@@ -186,6 +186,12 @@ public sealed class SettingsDialogTests : IDisposable
         {
             // Arrange
             var modelStore = CreateModelStore();
+            if (runningDownloads + failedDownloads == ModelCatalog.Models.Count)
+            {
+                // Every model shows a download only when none is installed.
+                A.CallTo(() => modelStore.IsInstalled(A<SpeechModel>._)).Returns(false);
+            }
+
             var installs = new Queue<Task>(Enumerable.Repeat(new TaskCompletionSource().Task, runningDownloads)
                 .Concat(Enumerable.Repeat(
                     Task.FromException(new InsufficientDiskSpaceException(1_144_290_016, 52_428_800)),

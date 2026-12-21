@@ -7,7 +7,7 @@ using Pisum.Transcribe.SpeechModels;
 namespace Pisum.Transcribe.Tests.SpeechModels;
 
 /// <summary>
-/// Downloads a real model from Hugging Face. Needs internet access and about 210 MB of free space.
+/// Downloads a real model from Hugging Face. Needs internet access and about 800 MB of free space.
 /// </summary>
 [Trait(Traits.Category, Traits.Categories.Hardware)]
 public sealed class ModelStoreDownloadTests : IDisposable
@@ -20,10 +20,10 @@ public sealed class ModelStoreDownloadTests : IDisposable
     }
 
     [Fact(Explicit = true)]
-    public async Task InstallAsync_Canary180MFlash_InstallsVerifiedModel()
+    public async Task InstallAsync_SmallestModel_InstallsVerifiedModel()
     {
         // Arrange
-        var model = ModelCatalog.Resolve("canary-180m-flash-q8_0");
+        var model = ModelCatalog.Resolve("canary-1b-v2-q4_k_m");
         var httpClientFactory = A.Fake<IHttpClientFactory>();
         A.CallTo(() => httpClientFactory.CreateClient(ModelStore.HttpClientName))
             .ReturnsLazily(() => new HttpClient {Timeout = Timeout.InfiniteTimeSpan});

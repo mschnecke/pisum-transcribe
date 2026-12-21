@@ -8,7 +8,7 @@ namespace Pisum.Transcribe.Tests.SettingsWindow;
 public sealed class LanguageOptionsTests
 {
     private static readonly SpeechModel LargeModel = ModelCatalog.Resolve("canary-1b-v2-q8_0");
-    private static readonly SpeechModel SmallModel = ModelCatalog.Resolve("canary-180m-flash-q8_0");
+    private static readonly SpeechModel FourLanguageModel = LargeModel with {Languages = ["de", "en", "es", "fr"]};
 
     [Fact]
     public void For_TranslateFromGerman_OffersOnlyEnglishTarget()
@@ -33,10 +33,10 @@ public sealed class LanguageOptionsTests
     }
 
     [Fact]
-    public void For_SmallModel_OffersEnglishFrenchGermanSpanishAsSources()
+    public void For_FourLanguageModel_OffersEnglishFrenchGermanSpanishAsSources()
     {
         // Act
-        var options = LanguageOptions.For(SmallModel, TranscriptionTask.Translate, "de");
+        var options = LanguageOptions.For(FourLanguageModel, TranscriptionTask.Translate, "de");
 
         // Assert
         options.Sources.Select(option => option.Name).ShouldBe(["English", "French", "German", "Spanish"]);

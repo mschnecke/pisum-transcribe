@@ -50,13 +50,13 @@ public sealed partial class ModelStoreTests : IDisposable
     public void GetModelPath_Model_IsFileNameInModelsDirectory()
     {
         // Arrange
-        var model = ModelCatalog.Resolve("canary-180m-flash-q8_0");
+        var model = ModelCatalog.Resolve("canary-1b-v2-q4_k_m");
 
         // Act
         var path = _sut.GetModelPath(model);
 
         // Assert
-        path.ShouldBe(Path.Combine(_paths.ModelsDirectory, "canary-180m-flash-Q8_0.gguf"));
+        path.ShouldBe(Path.Combine(_paths.ModelsDirectory, "canary-1b-v2-Q4_K_M.gguf"));
     }
 
     [Fact]
@@ -113,6 +113,45 @@ public sealed partial class ModelStoreTests : IDisposable
 
         // Assert
         ModelsDirectoryFiles().ShouldBe(["model-c.gguf"]);
+    }
+
+    [Fact]
+    public async Task StartAsync_RemovedModelFile_DeletesItAndKeepsOtherModels()
+    {
+        // Arrange
+        var catalogFiles = ModelCatalog.Models.Select(model => model.FileName).ToList();
+        foreach (var fileName in catalogFiles)
+        {
+            WriteModelsFile(fileName, [1]);
+        }
+
+        WriteModelsFile("unknown-model.gguf", [1]);
+        WriteModelsFile("canary-180m-flash-Q8_0.gguf", [1]);
+        var logger = new CapturingLogger<ModelStore>();
+        var sut = new ModelStore(_paths, _httpClientFactory, _lifetime, _settingsStore, logger);
+
+        // Act
+        await sut.StartAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        ModelsDirectoryFiles().ShouldBe([..catalogFiles, "unknown-model.gguf"], ignoreOrder: true);
+        logger.Entries.ShouldHaveSingleItem().Message.ShouldContain("canary-180m-flash-Q8_0.gguf");
+    }
+
+    [Fact]
+    public async Task StartAsync_NoRemovedModelFile_CompletesWithoutLogging()
+    {
+        // Arrange
+        WriteModelsFile("unknown-model.gguf", [1]);
+        var logger = new CapturingLogger<ModelStore>();
+        var sut = new ModelStore(_paths, _httpClientFactory, _lifetime, _settingsStore, logger);
+
+        // Act
+        await sut.StartAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        ModelsDirectoryFiles().ShouldBe(["unknown-model.gguf"]);
+        logger.Entries.ShouldBeEmpty();
     }
 
     [Fact]
@@ -507,7 +546,7 @@ public sealed partial class ModelStoreTests : IDisposable
     public void Delete_SelectedModel_ThrowsAndKeepsFile()
     {
         // Arrange
-        var model = ModelCatalog.Resolve("canary-180m-flash-q8_0");
+        var model = ModelCatalog.Resolve("canary-1b-v2-q4_k_m");
         A.CallTo(() => _settingsStore.Current).Returns(new AppSettings {Model = new ModelSettings(model.Id)});
         WriteModelsFile(model.FileName, [1, 2, 3]);
 

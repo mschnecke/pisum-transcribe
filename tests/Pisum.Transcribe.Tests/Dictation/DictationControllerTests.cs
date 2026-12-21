@@ -520,7 +520,7 @@ public sealed class DictationControllerTests : IAsyncLifetime
     public async Task Released_LanguageNotSupported_NotifiesItsMessageWithoutInserting()
     {
         // Arrange
-        var exception = new LanguageNotSupportedException("Canary 180M Flash does not support the source language \"pl\".");
+        var exception = new LanguageNotSupportedException("Canary 1B v2 (Q8_0) does not support the source language \"ja\".");
         A.CallTo(() => _transcriber.TranscribeAsync(A<float[]>._, A<TranscriptionOptions>._, A<CancellationToken>._))
             .ThrowsAsync(exception);
 

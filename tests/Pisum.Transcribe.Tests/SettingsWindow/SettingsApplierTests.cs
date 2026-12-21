@@ -12,7 +12,7 @@ namespace Pisum.Transcribe.Tests.SettingsWindow;
 public sealed class SettingsApplierTests
 {
     private static readonly SpeechModel DefaultModel = ModelCatalog.Resolve(null);
-    private static readonly SpeechModel SmallModel = ModelCatalog.Resolve("canary-180m-flash-q8_0");
+    private static readonly SpeechModel SmallModel = ModelCatalog.Resolve("canary-1b-v2-q4_k_m");
 
     private readonly ISettingsStore _settingsStore = A.Fake<ISettingsStore>();
     private readonly IPushToTalkHotkey _hotkey = A.Fake<IPushToTalkHotkey>();

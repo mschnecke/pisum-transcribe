@@ -227,7 +227,7 @@ When recording or transcription fails, the application SHALL abandon the current
 - **AND** the next hotkey press tries again
 
 #### Scenario: Language not supported
-- **WHEN** the selected model is `canary-180m-flash-q8_0`, the source language is `pl`, and the user completes a recording
+- **WHEN** the selected model is `canary-1b-v2-q8_0`, the source language is `ja`, and the user completes a recording
 - **THEN** nothing is inserted
 - **AND** a notification says the selected model does not support the configured language
 

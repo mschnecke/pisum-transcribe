@@ -14,7 +14,7 @@ namespace Pisum.Transcribe.Tests.SettingsWindow;
 [Trait(Traits.Category, Traits.Categories.Unit)]
 public sealed class SettingsViewModelTests
 {
-    private const string SmallModelId = "canary-180m-flash-q8_0";
+    private const string SmallModelId = "canary-1b-v2-q4_k_m";
 
     private readonly FakeSettingsStore _settingsStore = new(new AppSettings());
     private readonly IStartupRegistration _startupRegistration = A.Fake<IStartupRegistration>();
@@ -66,14 +66,17 @@ public sealed class SettingsViewModelTests
     }
 
     [Fact]
-    public void SelectModel_SmallModelWithPolishSource_ShowsErrorAndDisablesSave()
+    public void Constructor_UnsupportedSourceLanguageSaved_ShowsErrorAndDisablesSaveAfterEdit()
     {
         // Arrange
-        var sut = CreateSut();
-        sut.Dictation.SourceLanguage = "pl";
+        var settingsStore = new FakeSettingsStore(new AppSettings
+        {
+            Transcription = new TranscriptionSettings(SourceLanguage: "ja"),
+        });
 
         // Act
-        sut.Model.SelectModel(SmallModelId);
+        var sut = CreateSut(settingsStore);
+        sut.Dictation.TrimSilence = false;
 
         // Assert
         sut.Dictation.SourceLanguageError.ShouldNotBeNull();
@@ -86,9 +89,10 @@ public sealed class SettingsViewModelTests
     public void SourceLanguage_SupportedAgain_ClearsErrorAndEnablesSave()
     {
         // Arrange
-        var sut = CreateSut();
-        sut.Dictation.SourceLanguage = "pl";
-        sut.Model.SelectModel(SmallModelId);
+        var sut = CreateSut(new FakeSettingsStore(new AppSettings
+        {
+            Transcription = new TranscriptionSettings(SourceLanguage: "ja"),
+        }));
 
         // Act
         sut.Dictation.SourceLanguage = "fr";

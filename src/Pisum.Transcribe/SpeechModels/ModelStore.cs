@@ -10,8 +10,8 @@ namespace Pisum.Transcribe.SpeechModels;
 
 /// <summary>
 /// Stores the catalog models in <see cref="AppPaths.ModelsDirectory"/>. At startup it deletes <c>*.partial</c> files
-/// that a crash or the shutdown watchdog left behind. At startup and before each download it excludes the folder from
-/// backups, where the platform has an exclusion.
+/// that a crash or the shutdown watchdog left behind, and the file of a model that an earlier version offered. At
+/// startup and before each download it excludes the folder from backups, where the platform has an exclusion.
 /// </summary>
 internal sealed class ModelStore : IModelStore, IHostedService
 {
@@ -32,6 +32,10 @@ internal sealed class ModelStore : IModelStore, IHostedService
     public static readonly TimeSpan InactivityTimeout = TimeSpan.FromSeconds(60);
 
     private const string PartialExtension = ".partial";
+
+    // Canary 180M Flash, which left the catalog because it drops words. No window lists the file anymore.
+    private const string RemovedModelFileName = "canary-180m-flash-Q8_0.gguf";
+
     private const int BufferSize = 81_920;
 
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(250);
@@ -240,6 +244,13 @@ internal sealed class ModelStore : IModelStore, IHostedService
         {
             _logger.LogInformation("Deleting the unfinished download {PartialFile}", partialFile);
             TryDelete(partialFile);
+        }
+
+        var removedModelFile = Path.Combine(_modelsDirectory, RemovedModelFileName);
+        if (File.Exists(removedModelFile))
+        {
+            _logger.LogInformation("Deleting the file of a removed model {ModelFile}", removedModelFile);
+            TryDelete(removedModelFile);
         }
 
         return Task.CompletedTask;
