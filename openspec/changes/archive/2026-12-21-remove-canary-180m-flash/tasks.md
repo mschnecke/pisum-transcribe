@@ -25,7 +25,7 @@
   - without Q8_0: the setup window opens with Q8_0 preselected and offers Q4_K_M
 
   Verify: both cases behave as described, and the log shows the deletion.
-- [ ] 3.2 Final check. Verify: `openspec validate remove-canary-180m-flash --strict` reports no errors and no warnings that this change adds, `dotnet build Pisum.Transcribe.slnx` and `dotnet test Pisum.Transcribe.slnx` pass on the Mac, and CI passes on both platforms on the pull request.
+- [x] 3.2 Final check. Verify: `openspec validate remove-canary-180m-flash --strict` reports no errors and no warnings that this change adds, `dotnet build Pisum.Transcribe.slnx` and `dotnet test Pisum.Transcribe.slnx` pass on the Mac, and CI passes on both platforms on the pull request.
 
 ## Workflow follow-up
 
