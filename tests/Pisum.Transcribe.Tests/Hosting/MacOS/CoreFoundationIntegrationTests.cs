@@ -27,6 +27,9 @@ public sealed class CoreFoundationIntegrationTests : IDisposable
         // Act
         var bytes = CoreFoundation.GetAvailableCapacityForImportantUsage(_folder.Path);
 
+        // macOS sometimes reports 0 without an error, as seen on a CI runner. MacFreeSpace handles that.
+        Assert.SkipWhen(bytes == 0, "macOS reported no capacity for important usage.");
+
         // Assert: with a margin for files that other processes write in between.
         bytes.ShouldBeGreaterThanOrEqualTo(driveInfoBytes - 100L * 1024 * 1024);
     }
