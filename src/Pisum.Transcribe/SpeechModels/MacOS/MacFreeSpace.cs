@@ -40,7 +40,7 @@ internal sealed class MacFreeSpace
 
     /// <summary>
     /// Returns the bytes available for a download into a folder, or the volume's free space when the capacity can't
-    /// be read.
+    /// be read or macOS reports none.
     /// </summary>
     /// <param name="folder">An existing folder.</param>
     /// <returns>The available bytes.</returns>
@@ -48,12 +48,21 @@ internal sealed class MacFreeSpace
     {
         try
         {
-            return _readImportantUsageCapacity(folder);
+            var bytes = _readImportantUsageCapacity(folder);
+            if (bytes > 0)
+            {
+                return bytes;
+            }
+
+            // macOS sometimes reports 0 without an error although the volume has free space.
+            _logger.LogWarning("macOS reported a capacity of {Bytes} bytes for a download, using the volume's free space",
+                bytes);
         }
         catch (IOException exception)
         {
             _logger.LogWarning(exception, "Could not read the capacity for a download, using the volume's free space");
-            return _readDriveFreeSpace(folder);
         }
+
+        return _readDriveFreeSpace(folder);
     }
 }

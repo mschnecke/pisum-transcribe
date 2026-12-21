@@ -43,4 +43,19 @@ public sealed partial class ModelStoreTests
         bytes.ShouldBe(800 * Megabyte);
         logger.Entries.ShouldContain(entry => entry.Level == LogLevel.Warning && entry.Exception is IOException);
     }
+
+    [Fact]
+    public void GetAvailableFreeSpace_CapacityIsZero_FallsBackToVolumeFreeSpaceAndLogsWarning()
+    {
+        // Arrange
+        var logger = new CapturingLogger<MacFreeSpace>();
+        var sut = new MacFreeSpace(_ => 0, _ => 800 * Megabyte, logger);
+
+        // Act
+        var bytes = sut.GetAvailableFreeSpace(_root.Path);
+
+        // Assert
+        bytes.ShouldBe(800 * Megabyte);
+        logger.Entries.ShouldContain(entry => entry.Level == LogLevel.Warning);
+    }
 }
